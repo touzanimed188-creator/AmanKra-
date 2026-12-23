@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AmanKra - أمان كرا | كراء السيارات بأمان وثقة في المغرب</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo for crisp Arabic & French typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandGreen: '#00A651',
+            brandGreenDark: '#008c44',
+            brandBlue: '#0A1F44',
+            brandBlueLight: '#132f63',
+            surface: '#F4F7FA'
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F4F7FA;
+      color: #0A1F44;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: 84px; /* Space for mobile bottom nav */
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Smooth tab fade transition */
+    .page-view {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .page-view.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom radio option styling for evaluation */
+    .eval-option input:checked + label {
+      border-color: #00A651;
+      background-color: #e6f6ed;
+      color: #0A1F44;
+      box-shadow: 0 2px 8px rgba(0, 166, 81, 0.18);
+    }
+    .eval-option-neg input:checked + label {
+      border-color: #dc2626;
+      background-color: #fef2f2;
+      color: #991b1b;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.15);
+    }
+    .eval-option-warn input:checked + label {
+      border-color: #d97706;
+      background-color: #fffbeb;
+      color: #92400e;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.15);
+    }
+
+    /* Safe area for mobile bottom bar */
+    .bottom-nav {
+      box-shadow: 0 -4px 20px rgba(10, 31, 68, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-4 right-4 z-[100] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-brandBlue text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Logo & Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('home')">
+        <div class="w-11 h-11 rounded-2xl bg-brandGreen flex items-center justify-center shadow-lg shrink-0">
+          <i class="fa-solid fa-shield-halved text-white text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black leading-tight tracking-tight flex items-center gap-1.5">
+            أمان كرا <span class="text-brandGreen font-bold text-sm sm:text-base">| AmanKra</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 leading-none">كراء السيارات بأمان وثقة في المغرب</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-1">
+        <button onclick="navigate('home')" data-nav="home" class="desktop-nav-btn px-3 py-2 rounded-xl text-sm font-bold hover:bg-brandBlueLight transition">الرئيسية</button>
+        <button onclick="navigate('cin')" data-nav="cin" class="desktop-nav-btn px-3 py-2 rounded-xl text-sm font-bold hover:bg-brandBlueLight transition">البحث بالبطاقة</button>
+        <button onclick="navigate('eval')" data-nav="eval" class="desktop-nav-btn px-3 py-2 rounded-xl text-sm font-bold hover:bg-brandBlueLight transition">تقييم الزبون</button>
+        <button onclick="navigate('guarantee')" data-nav="guarantee" class="desktop-nav-btn px-3 py-2 rounded-xl text-sm font-bold hover:bg-brandBlueLight transition">صندوق الضمان</button>
+        <button onclick="navigate('portal')" data-nav="portal" class="desktop-nav-btn px-3 py-2 rounded-xl text-sm font-bold bg-brandGreen hover:bg-brandGreenDark text-white transition mr-1">
+          <i class="fa-solid fa-user-lock ml-1"></i>فضاء الوكالة / الأدمن
+        </button>
+      </nav>
+
+      <!-- Active Role Badge (Mobile & Desktop) -->
+      <div id="role-badge-container" class="flex items-center gap-2">
+        <button onclick="navigate('portal')" id="role-badge-btn" class="text-xs font-bold bg-brandBlueLight border border-white/15 px-3 py-1.5 rounded-full flex items-center gap-1.5 hover:bg-brandGreen transition">
+          <i class="fa-solid fa-user text-brandGreen"></i>
+          <span>زائر / دخول</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-5">
+
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <section id="view-home" class="page-view active">
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-l from-brandBlue to-brandBlueLight rounded-3xl p-5 sm:p-8 text-white shadow-lg mb-6 relative overflow-hidden">
+        <div class="absolute -left-10 -bottom-10 w-44 h-44 bg-brandGreen/20 rounded-full blur-2xl"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="max-w-xl">
+            <span class="inline-flex items-center gap-1.5 bg-brandGreen/20 text-brandGreen border border-brandGreen/40 text-xs font-bold px-3 py-1 rounded-full mb-3">
+              <i class="fa-solid fa-check-circle"></i> مجاني 100% — بدون دفع مسبق
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black leading-snug mb-2">
+              اكري سيارتك في المغرب <span class="text-brandGreen">بأمان وثقة</span>
+            </h2>
+            <p class="text-sm text-slate-200 leading-relaxed">
+              تواصل مباشرة مع الوكالة بالهاتف أو واتساب. نظام نقاط الزبون (Score) وصندوق الضمان يحميك أنت والوكالة.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 sm:flex-col shrink-0">
+            <button onclick="document.getElementById('cars-grid').scrollIntoView({behavior:'smooth'})" class="bg-brandGreen hover:bg-brandGreenDark text-white font-bold px-5 py-3 rounded-2xl shadow-md text-sm flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-car"></i> تصفح السيارات / Voitures
+            </button>
+            <button onclick="navigate('cin')" class="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold px-5 py-2.5 rounded-2xl text-sm flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-id-card"></i> فحص نقطة الزبون (CIN)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <!-- Search input -->
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-bold text-slate-500 mb-1">بحث عن سيارة أو وكالة / Recherche</label>
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input id="filter-search" type="text" oninput="renderHomeCars()" placeholder="مثال: Dacia, Clio, مراكش..." class="w-full bg-surface border border-slate-200 rounded-2xl pr-10 pl-4 py-3 text-sm font-semibold focus:outline-none focus:border-brandGreen focus:ring-2 focus:ring-brandGreen/20">
+            </div>
+          </div>
+          <!-- City filter -->
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold text-slate-500 mb-1">المدينة / Ville</label>
+            <select id="filter-city" onchange="renderHomeCars()" class="w-full bg-surface border border-slate-200 rounded-2xl px-3.5 py-3 text-sm font-semibold focus:outline-none focus:border-brandGreen">
+              <option value="all">كل المدن / Toutes</option>
+              <option value="وجدة">وجدة / Oujda</option>
+              <option value="الدار البيضاء">الدار البيضاء / Casablanca</option>
+              <option value="مراكش">مراكش / Marrakech</option>
+              <option value="الرباط">الرباط / Rabat</option>
+              <option value="طنجة">طنجة / Tanger</option>
+            </select>
+          </div>
+          <!-- Max Price filter -->
+          <div class="sm:col-span-4">
+            <div class="flex justify-between items-center mb-1">
+              <label class="text-xs font-bold text-slate-500">أقصى ثمن / Prix max</label>
+              <span id="filter-price-label" class="text-xs font-black text-brandGreen bg-green-50 px-2 py-0.5 rounded-lg">1000 درهم/يوم</span>
+            </div>
+            <input id="filter-price" type="range" min="150" max="1000" step="50" value="1000" oninput="document.getElementById('filter-price-label').textContent = this.value + ' درهم/يوم'; renderHomeCars();" class="w-full accent-brandGreen cursor-pointer h-2 bg-slate-200 rounded-lg">
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-black text-brandBlue flex items-center gap-2">
+          <span>السيارات المتاحة</span>
+          <span class="text-xs font-bold text-slate-400">/ Véhicules</span>
+        </h3>
+        <span id="cars-count-badge" class="text-xs font-bold bg-brandBlue text-white px-3 py-1 rounded-full">6 سيارات</span>
+      </div>
+
+      <!-- Cars Grid -->
+      <div id="cars-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: CIN SEARCH & SCORE ==================== -->
+    <section id="view-cin" class="page-view">
+      <div class="max-w-2xl mx-auto">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 mb-5">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-brandBlue text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-id-card text-xl"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-black text-brandBlue">البحث برقم البطاقة الوطنية <span class="text-sm font-bold text-slate-400">/ Recherche CIN</span></h2>
+              <p class="text-xs text-slate-500">خاص بالوكالات، شركة التأمين والإدارة للتحقق من سجل الزبون ونقطته.</p>
+            </div>
+          </div>
+
+          <!-- Access notice / unlock if not authorized -->
+          <div id="cin-auth-box" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 hidden">
+            <p class="text-sm font-bold text-amber-900 mb-2">
+              <i class="fa-solid fa-lock ml-1"></i> هذه الخدمة مخصصة للوكالات وشركة التأمين والإدارة.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="cin-unlock-code" type="text" placeholder="أدخل رمز الوكالة أو INS-2026 للتأمين" class="flex-1 bg-white border border-amber-300 rounded-xl px-4 py-2.5 text-sm font-bold focus:outline-none focus:border-brandGreen">
+              <button onclick="unlockCinWithCode()" class="bg-brandBlue text-white font-bold px-5 py-2.5 rounded-xl text-sm hover:bg-brandBlueLight transition">دخول</button>
+            </div>
+            <p class="text-[11px] text-amber-800 mt-2">
+              رموز التجربة: <button type="button" onclick="quickFillLogin('INS-2026','cin-unlock-code')" class="underline font-bold">INS-2026</button> (تأمين) • <button type="button" onclick="quickFillLogin('AHM-2026-001','cin-unlock-code')" class="underline font-bold">AHM-2026-001</button> (وكالة)
+            </p>
+          </div>
+
+          <!-- Search Input -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-fingerprint absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+              <input id="cin-search-input" type="text" placeholder="أدخل رقم البطاقة الوطنية (مثال: AB123456)" class="w-full bg-surface border-2 border-slate-200 rounded-2xl pr-11 pl-4 py-3.5 text-base font-black uppercase tracking-wider focus:outline-none focus:border-brandGreen">
+            </div>
+            <button onclick="searchByCIN()" class="bg-brandGreen hover:bg-brandGreenDark text-white font-bold px-7 py-3.5 rounded-2xl text-base shadow-md flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-search"></i> بحث / Vérifier
+            </button>
+          </div>
+
+          <!-- Quick Demo CIN Pills -->
+          <div class="flex flex-wrap items-center gap-2 mt-3">
+            <span class="text-xs font-bold text-slate-400">أمثلة للتجربة:</span>
+            <button onclick="quickSearchCIN('AB123456')" class="text-xs font-bold bg-green-50 text-brandGreen border border-green-200 px-3 py-1 rounded-full hover:bg-green-100">AB123456 (ممتاز)</button>
+            <button onclick="quickSearchCIN('CD789012')" class="text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full hover:bg-amber-100">CD789012 (حذر)</button>
+            <button onclick="quickSearchCIN('F654321')" class="text-xs font-bold bg-red-50 text-red-700 border border-red-200 px-3 py-1 rounded-full hover:bg-red-100">F654321 (خطر)</button>
+          </div>
+        </div>
+
+        <!-- CIN Search Result Container -->
+        <div id="cin-result-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: CLIENT EVALUATION ==================== -->
+    <section id="view-eval" class="page-view">
+      <div class="max-w-2xl mx-auto">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200">
+          <div class="flex items-center gap-3 mb-5 border-b border-slate-100 pb-4">
+            <div class="w-12 h-12 rounded-2xl bg-brandGreen text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-clipboard-check text-xl"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-black text-brandBlue">تقييم الزبون بعد الإرجاع <span class="text-sm font-bold text-slate-400">/ Évaluation</span></h2>
+              <p class="text-xs text-slate-500">كل زبون يبدأ بـ <strong>75 نقطة</strong>. التقييم يحدث النقطة تلقائياً.</p>
+            </div>
+          </div>
+
+          <form id="eval-form" onsubmit="submitEvaluation(event)" class="space-y-5">
+            <!-- Agency Secret Code & Client CIN -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-surface p-4 rounded-2xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-bold text-brandBlue mb-1.5">الرمز السري للوكالة * <span class="text-slate-400 font-normal">/ Code Agence</span></label>
+                <input id="eval-agency-code" type="text" required placeholder="مثال: AHM-2026-001" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm font-bold uppercase focus:outline-none focus:border-brandGreen">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-brandBlue mb-1.5">رقم البطاقة الوطنية للزبون (CIN) *</label>
+                <input id="eval-cin" type="text" required placeholder="مثال: AB123456" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm font-bold uppercase focus:outline-none focus:border-brandGreen">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-brandBlue mb-1.5">اسم الزبون (اختياري إذا كان مسجلاً)</label>
+                <input id="eval-client-name" type="text" placeholder="مثال: يوسف بنعلي" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brandGreen">
+              </div>
+            </div>
+
+            <!-- 1. Exterior Condition -->
+            <div>
+              <h3 class="text-sm font-black text-brandBlue mb-2.5 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-brandBlue text-white text-xs flex items-center justify-center">1</span>
+                حالة السيارة الخارجية <span class="text-xs text-slate-400 font-normal">/ Extérieur</span>
+              </h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="eval-option">
+                  <input type="radio" name="ext" id="ext-clean" value="5" data-label="نظيفة من الخارج" checked class="hidden" onchange="updateEvalPreview()">
+                  <label for="ext-clean" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    نظيفة<br><span class="text-brandGreen text-sm font-black">+5</span>
+                  </label>
+                </div>
+                <div class="eval-option-warn">
+                  <input type="radio" name="ext" id="ext-small" value="-5" data-scratch="1" data-label="خدش صغير" class="hidden" onchange="updateEvalPreview()">
+                  <label for="ext-small" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    خدش صغير<br><span class="text-amber-600 text-sm font-black">-5</span>
+                  </label>
+                </div>
+                <div class="eval-option-neg">
+                  <input type="radio" name="ext" id="ext-big" value="-10" data-scratch="1" data-label="خدش كبير" class="hidden" onchange="updateEvalPreview()">
+                  <label for="ext-big" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    خدش كبير<br><span class="text-red-600 text-sm font-black">-10</span>
+                  </label>
+                </div>
+                <div class="eval-option-neg">
+                  <input type="radio" name="ext" id="ext-acc" value="-20" data-scratch="1" data-label="حادثة" class="hidden" onchange="updateEvalPreview()">
+                  <label for="ext-acc" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    حادثة<br><span class="text-red-600 text-sm font-black">-20</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Punctuality -->
+            <div>
+              <h3 class="text-sm font-black text-brandBlue mb-2.5 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-brandBlue text-white text-xs flex items-center justify-center">2</span>
+                الالتزام بالوقت <span class="text-xs text-slate-400 font-normal">/ Ponctualité</span>
+              </h3>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="eval-option">
+                  <input type="radio" name="time" id="time-ok" value="2" data-label="إرجاع في الوقت" checked class="hidden" onchange="updateEvalPreview()">
+                  <label for="time-ok" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    في الوقت<br><span class="text-brandGreen text-sm font-black">+2</span>
+                  </label>
+                </div>
+                <div class="eval-option-warn">
+                  <input type="radio" name="time" id="time-1h" value="-3" data-label="تأخير ساعة" class="hidden" onchange="updateEvalPreview()">
+                  <label for="time-1h" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    تأخير ساعة<br><span class="text-amber-600 text-sm font-black">-3</span>
+                  </label>
+                </div>
+                <div class="eval-option-neg">
+                  <input type="radio" name="time" id="time-1d" value="-10" data-label="تأخير يوم" class="hidden" onchange="updateEvalPreview()">
+                  <label for="time-1d" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    تأخير يوم<br><span class="text-red-600 text-sm font-black">-10</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Interior Cleanliness -->
+            <div>
+              <h3 class="text-sm font-black text-brandBlue mb-2.5 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-brandBlue text-white text-xs flex items-center justify-center">3</span>
+                نظافة الداخل <span class="text-xs text-slate-400 font-normal">/ Intérieur</span>
+              </h3>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="eval-option">
+                  <input type="radio" name="int" id="int-ok" value="3" data-label="نظيفة من الداخل" checked class="hidden" onchange="updateEvalPreview()">
+                  <label for="int-ok" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    نظيفة<br><span class="text-brandGreen text-sm font-black">+3</span>
+                  </label>
+                </div>
+                <div class="eval-option-warn">
+                  <input type="radio" name="int" id="int-lit" value="-2" data-label="متسخة قليلاً" class="hidden" onchange="updateEvalPreview()">
+                  <label for="int-lit" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    متسخة قليلاً<br><span class="text-amber-600 text-sm font-black">-2</span>
+                  </label>
+                </div>
+                <div class="eval-option-neg">
+                  <input type="radio" name="int" id="int-bad" value="-5" data-label="متسخة جداً" class="hidden" onchange="updateEvalPreview()">
+                  <label for="int-bad" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    متسخة جداً<br><span class="text-red-600 text-sm font-black">-5</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Phone Communication -->
+            <div>
+              <h3 class="text-sm font-black text-brandBlue mb-2.5 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-brandBlue text-white text-xs flex items-center justify-center">4</span>
+                الرد على الهاتف <span class="text-xs text-slate-400 font-normal">/ Communication</span>
+              </h3>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="eval-option">
+                  <input type="radio" name="phone" id="ph-ok" value="3" data-label="يجيب على الهاتف" checked class="hidden" onchange="updateEvalPreview()">
+                  <label for="ph-ok" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    يجيب دائماً<br><span class="text-brandGreen text-sm font-black">+3</span>
+                  </label>
+                </div>
+                <div class="eval-option-warn">
+                  <input type="radio" name="phone" id="ph-mid" value="0" data-label="يجيب أحياناً" class="hidden" onchange="updateEvalPreview()">
+                  <label for="ph-mid" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    أحياناً<br><span class="text-slate-600 text-sm font-black">0</span>
+                  </label>
+                </div>
+                <div class="eval-option-neg">
+                  <input type="radio" name="phone" id="ph-no" value="-10" data-label="لا يجيب على الهاتف" class="hidden" onchange="updateEvalPreview()">
+                  <label for="ph-no" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    لا يجيب<br><span class="text-red-600 text-sm font-black">-10</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Driving -->
+            <div>
+              <h3 class="text-sm font-black text-brandBlue mb-2.5 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-brandBlue text-white text-xs flex items-center justify-center">5</span>
+                السياقة <span class="text-xs text-slate-400 font-normal">/ Conduite</span>
+              </h3>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="eval-option">
+                  <input type="radio" name="drive" id="drv-ok" value="4" data-label="سياقة جيدة" checked class="hidden" onchange="updateEvalPreview()">
+                  <label for="drv-ok" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    جيدة<br><span class="text-brandGreen text-sm font-black">+4</span>
+                  </label>
+                </div>
+                <div class="eval-option">
+                  <input type="radio" name="drive" id="drv-mid" value="2" data-label="سياقة عادية" class="hidden" onchange="updateEvalPreview()">
+                  <label for="drv-mid" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    عادية<br><span class="text-brandGreen text-sm font-black">+2</span>
+                  </label>
+                </div>
+                <div class="eval-option-neg">
+                  <input type="radio" name="drive" id="drv-bad" value="-5" data-label="سياقة سيئة" class="hidden" onchange="updateEvalPreview()">
+                  <label for="drv-bad" class="block border-2 border-slate-200 rounded-2xl p-3 text-center cursor-pointer transition font-bold text-xs">
+                    سيئة<br><span class="text-red-600 text-sm font-black">-5</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Photos Upload (Before & After) -->
+            <div>
+              <h3 class="text-sm font-black text-brandBlue mb-2.5 flex items-center gap-2">
+                <i class="fa-solid fa-camera text-brandGreen"></i>
+                رفع 4 صور (قبل وبعد الكراء) <span class="text-xs text-slate-400 font-normal">/ Photos Avant/Après</span>
+              </h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <label class="cursor-pointer bg-surface border-2 border-dashed border-slate-300 hover:border-brandGreen rounded-2xl p-2 text-center flex flex-col items-center justify-center h-28 overflow-hidden relative">
+                  <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(this, 'prev-1')">
+                  <img id="prev-1" class="hidden w-full h-full object-cover rounded-xl">
+                  <div class="placeholder-content">
+                    <i class="fa-solid fa-image text-slate-400 text-xl mb-1"></i>
+                    <p class="text-[11px] font-bold text-slate-600">قبل 1</p>
+                  </div>
+                </label>
+                <label class="cursor-pointer bg-surface border-2 border-dashed border-slate-300 hover:border-brandGreen rounded-2xl p-2 text-center flex flex-col items-center justify-center h-28 overflow-hidden relative">
+                  <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(this, 'prev-2')">
+                  <img id="prev-2" class="hidden w-full h-full object-cover rounded-xl">
+                  <div class="placeholder-content">
+                    <i class="fa-solid fa-image text-slate-400 text-xl mb-1"></i>
+                    <p class="text-[11px] font-bold text-slate-600">قبل 2</p>
+                  </div>
+                </label>
+                <label class="cursor-pointer bg-surface border-2 border-dashed border-slate-300 hover:border-brandGreen rounded-2xl p-2 text-center flex flex-col items-center justify-center h-28 overflow-hidden relative">
+                  <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(this, 'prev-3')">
+                  <img id="prev-3" class="hidden w-full h-full object-cover rounded-xl">
+                  <div class="placeholder-content">
+                    <i class="fa-solid fa-camera text-slate-400 text-xl mb-1"></i>
+                    <p class="text-[11px] font-bold text-slate-600">بعد 1</p>
+                  </div>
+                </label>
+                <label class="cursor-pointer bg-surface border-2 border-dashed border-slate-300 hover:border-brandGreen rounded-2xl p-2 text-center flex flex-col items-center justify-center h-28 overflow-hidden relative">
+                  <input type="file" accept="image/*" class="hidden" onchange="previewPhoto(this, 'prev-4')">
+                  <img id="prev-4" class="hidden w-full h-full object-cover rounded-xl">
+                  <div class="placeholder-content">
+                    <i class="fa-solid fa-camera text-slate-400 text-xl mb-1"></i>
+                    <p class="text-[11px] font-bold text-slate-600">بعد 2</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Note -->
+            <div>
+              <label class="block text-xs font-bold text-brandBlue mb-1.5">ملاحظة إضافية <span class="text-slate-400 font-normal">/ Note</span></label>
+              <textarea id="eval-note" rows="2" placeholder="اكتب ملاحظة قصيرة عن حالة السيارة أو تعامل الزبون..." class="w-full bg-surface border border-slate-300 rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brandGreen"></textarea>
+            </div>
+
+            <!-- Live Score Delta Preview -->
+            <div class="bg-brandBlue text-white rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <p class="text-xs text-slate-300 font-bold">التغيير في نقطة الزبون:</p>
+                <p class="text-xs text-slate-400">يُضاف تلقائياً إلى رصيده الحالي (الأساس 75)</p>
+              </div>
+              <div id="eval-delta-preview" class="text-3xl font-black text-brandGreen">+17</div>
+            </div>
+
+            <button type="submit" class="w-full bg-brandGreen hover:bg-brandGreenDark text-white font-black text-base py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-check-double"></i> حفظ التقييم وتحديث النقطة
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: GUARANTEE FUND ==================== -->
+    <section id="view-guarantee" class="page-view">
+      <div class="max-w-4xl mx-auto space-y-5">
+        <!-- Explanation Card -->
+        <div class="bg-gradient-to-l from-brandBlue to-brandBlueLight text-white rounded-3xl p-5 sm:p-6 shadow-md">
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-brandGreen/20 border border-brandGreen/40 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-shield-heart text-brandGreen text-2xl"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-black mb-1.5">صندوق الضمان <span class="text-sm text-brandGreen font-bold">/ Fonds de Caution</span></h2>
+              <p class="text-sm text-slate-200 leading-relaxed mb-3">
+                <strong>كيف يعمل مبلغ الضمان في أمان كرا؟</strong> عند استلام السيارة يودع الزبون مبلغ ضمان (Caution). إذا عادت السيارة سليمة، يُرجع المبلغ كاملاً للزبون. وفي حال وجود ضرر أو خدش موثق بالصور، يُقتطع فقط ثمن الإصلاح ويُرجع المبلغ المتبقي بشفافية تامة.
+              </p>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white/10 rounded-xl p-2.5">
+                  <div class="text-xs text-slate-300">إجمالي الضمان</div>
+                  <div id="gf-total-paid" class="text-base sm:text-lg font-black text-white">0 MAD</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-2.5">
+                  <div class="text-xs text-slate-300">المقتطع للأضرار</div>
+                  <div id="gf-total-deducted" class="text-base sm:text-lg font-black text-red-400">0 MAD</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-2.5">
+                  <div class="text-xs text-slate-300">المتبقي للزبائن</div>
+                  <div id="gf-total-remaining" class="text-base sm:text-lg font-black text-brandGreen">0 MAD</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guarantee Fund Records -->
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-black text-brandBlue">سجل مبالغ الضمان</h3>
+          <span class="text-xs font-bold text-slate-500">محدث تلقائياً من الحجوزات</span>
+        </div>
+        <div id="guarantee-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: AGENCY / ADMIN / INSURANCE PORTAL ==================== -->
+    <section id="view-portal" class="page-view">
+      <!-- Login View -->
+      <div id="portal-login-view" class="max-w-md mx-auto bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mt-4">
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 bg-brandBlue text-white rounded-3xl flex items-center justify-center mx-auto mb-3 shadow-md">
+            <i class="fa-solid fa-key text-2xl text-brandGreen"></i>
+          </div>
+          <h2 class="text-2xl font-black text-brandBlue">دخول الوكالة / الإدارة</h2>
+          <p class="text-xs text-slate-500 mt-1">أدخل الرمز السري الخاص بك فقط للوصول إلى لوحة التحكم</p>
+        </div>
+
+        <form onsubmit="handlePortalLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-brandBlue mb-1.5">الرمز السري <span class="text-slate-400 font-normal">/ Code Secret</span></label>
+            <input id="portal-secret-input" type="text" required placeholder="مثال: AHM-2026-001" class="w-full bg-surface border-2 border-slate-200 rounded-2xl px-4 py-4 text-center text-lg font-black uppercase tracking-widest focus:outline-none focus:border-brandGreen">
+          </div>
+          <button type="submit" class="w-full bg-brandGreen hover:bg-brandGreenDark text-white font-black text-base py-4 rounded-2xl shadow-md transition">
+            دخول / Connexion
+          </button>
+        </form>
+
+        <!-- Helpful Demo Codes Hint -->
+        <div class="mt-6 bg-surface rounded-2xl p-4 border border-slate-200">
+          <p class="text-xs font-black text-brandBlue mb-2"><i class="fa-solid fa-circle-info text-brandGreen ml-1"></i>رموز سريعة للتجربة (اضغط لملء الحقل):</p>
+          <div class="grid grid-cols-1 gap-2 text-xs">
+            <button type="button" onclick="quickFillLogin('ADMIN-2026','portal-secret-input')" class="flex justify-between items-center bg-white border border-slate-200 hover:border-brandBlue px-3 py-2 rounded-xl font-bold">
+              <span><i class="fa-solid fa-crown text-amber-500 ml-1"></i> المالك / الأدمن (تحكم كامل)</span>
+              <span class="font-mono text-brandBlue">ADMIN-2026</span>
+            </button>
+            <button type="button" onclick="quickFillLogin('AHM-2026-001','portal-secret-input')" class="flex justify-between items-center bg-white border border-slate-200 hover:border-brandGreen px-3 py-2 rounded-xl font-bold">
+              <span>وكالة الأمان (الدار البيضاء)</span>
+              <span class="font-mono text-brandGreen">AHM-2026-001</span>
+            </button>
+            <button type="button" onclick="quickFillLogin('MOH-2026-002','portal-secret-input')" class="flex justify-between items-center bg-white border border-slate-200 hover:border-brandGreen px-3 py-2 rounded-xl font-bold">
+              <span>مراكش كار (مراكش)</span>
+              <span class="font-mono text-brandGreen">MOH-2026-002</span>
+            </button>
+            <button type="button" onclick="quickFillLogin('FAT-2026-003','portal-secret-input')" class="flex justify-between items-center bg-white border border-slate-200 hover:border-brandGreen px-3 py-2 rounded-xl font-bold">
+              <span>الشرق لوكاسيون (وجدة)</span>
+              <span class="font-mono text-brandGreen">FAT-2026-003</span>
+            </button>
+            <button type="button" onclick="quickFillLogin('INS-2026','portal-secret-input')" class="flex justify-between items-center bg-white border border-slate-200 hover:border-blue-500 px-3 py-2 rounded-xl font-bold">
+              <span>شركة التأمين (مشاهدة النقاط)</span>
+              <span class="font-mono text-blue-600">INS-2026</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authenticated Dashboard View (Agency / Admin / Insurance) -->
+      <div id="portal-dashboard-view" class="hidden space-y-6">
+        <!-- Populated dynamically by JS based on role -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 bottom-nav z-50 px-1 py-1.5">
+    <div class="grid grid-cols-5 gap-1">
+      <button onclick="navigate('home')" data-nav="home" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-brandGreen font-bold transition">
+        <i class="fa-solid fa-car text-lg mb-0.5"></i>
+        <span class="text-[10px]">الرئيسية</span>
+      </button>
+      <button onclick="navigate('cin')" data-nav="cin" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-bold transition">
+        <i class="fa-solid fa-id-card text-lg mb-0.5"></i>
+        <span class="text-[10px]">البطاقة</span>
+      </button>
+      <button onclick="navigate('eval')" data-nav="eval" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-bold transition">
+        <i class="fa-solid fa-star text-lg mb-0.5"></i>
+        <span class="text-[10px]">تقييم</span>
+      </button>
+      <button onclick="navigate('guarantee')" data-nav="guarantee" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-bold transition">
+        <i class="fa-solid fa-shield-halved text-lg mb-0.5"></i>
+        <span class="text-[10px]">الضمان</span>
+      </button>
+      <button onclick="navigate('portal')" data-nav="portal" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-bold transition">
+        <i class="fa-solid fa-user-lock text-lg mb-0.5"></i>
+        <span class="text-[10px]">الوكالة</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL: CAR DETAILS ==================== -->
+  <div id="modal-car-details" class="fixed inset-0 z-50 hidden bg-brandBlue/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div id="car-details-content"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BOOKING FORM ==================== -->
+  <div id="modal-booking" class="fixed inset-0 z-50 hidden bg-brandBlue/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div>
+          <h3 class="text-xl font-black text-brandBlue">حجز سيارة <span class="text-sm text-slate-400 font-bold">/ Réserver</span></h3>
+          <p class="text-xs text-slate-500">بدون دفع الآن — تأكيد مباشر بالهاتف أو واتساب</p>
+        </div>
+        <button onclick="closeModal('modal-booking')" class="w-9 h-9 rounded-full bg-surface text-slate-500 flex items-center justify-center hover:bg-slate-200">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="booking-form" onsubmit="submitBooking(event)" class="space-y-3.5">
+        <input type="hidden" id="book-car-id">
+        <div id="book-car-summary" class="bg-surface rounded-2xl p-3 flex items-center gap-3 border border-slate-200"></div>
+
+        <div>
+          <label class="block text-xs font-bold text-brandBlue mb-1">اسم الزبون الكامل *</label>
+          <input id="book-name" type="text" required placeholder="مثال: أمين الإدريسي" class="w-full bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brandGreen">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-brandBlue mb-1">رقم الهاتف *</label>
+            <input id="book-phone" type="tel" required placeholder="06XXXXXXXX" class="w-full bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brandGreen">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-brandBlue mb-1">رقم البطاقة الوطنية (CIN) *</label>
+            <input id="book-cin" type="text" required placeholder="AB123456" class="w-full bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-bold uppercase focus:outline-none focus:border-brandGreen">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-brandBlue mb-1">تاريخ البداية *</label>
+            <input id="book-start" type="date" required onchange="calculateBookingTotal()" class="w-full bg-surface border border-slate-300 rounded-xl px-3 py-3 text-sm font-semibold focus:outline-none focus:border-brandGreen">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-brandBlue mb-1">تاريخ الإرجاع *</label>
+            <input id="book-end" type="date" required onchange="calculateBookingTotal()" class="w-full bg-surface border border-slate-300 rounded-xl px-3 py-3 text-sm font-semibold focus:outline-none focus:border-brandGreen">
+          </div>
+        </div>
+
+        <div class="bg-brandBlue text-white rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-300">المدة: <span id="book-days-count" class="font-bold text-white">1 يوم</span></p>
+            <p class="text-[11px] text-slate-400">مبلغ الضمان المقترح: <span id="book-deposit-est">2000 MAD</span></p>
+          </div>
+          <div class="text-left">
+            <span class="block text-[11px] text-slate-300">الثمن الإجمالي</span>
+            <span id="book-total-price" class="text-2xl font-black text-brandGreen">0 MAD</span>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-brandGreen hover:bg-brandGreenDark text-white font-black py-4 rounded-2xl text-base shadow-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-xl"></i> تأكيد الحجز والتواصل مع الوكالة
+        </button>
+      </form>
+
+      <!-- Post-booking direct actions -->
+      <div id="booking-success-box" class="hidden text-center py-3 space-y-4">
+        <div class="w-16 h-16 rounded-full bg-green-100 text-brandGreen flex items-center justify-center mx-auto text-3xl">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <div>
+          <h4 class="text-xl font-black text-brandBlue">تم تسجيل طلبك بنجاح!</h4>
+          <p class="text-sm text-slate-500 mt-1">أرسل تفاصيل الحجز مباشرة إلى الوكالة عبر واتساب أو اتصل بها لتأكيد الاستلام.</p>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <a id="booking-wa-link" href="#" target="_blank" class="w-full bg-[#25D366] hover:bg-[#1fb857] text-white font-black py-4 rounded-2xl flex items-center justify-center gap-2 shadow-md">
+            <i class="fa-brands fa-whatsapp text-xl"></i> إرسال الحجز عبر واتساب
+          </a>
+          <a id="booking-tel-link" href="#" class="w-full bg-brandBlue hover:bg-brandBlueLight text-white font-black py-3.5 rounded-2xl flex items-center justify-center gap-2">
+            <i class="fa-solid fa-phone"></i> اتصال هاتفي بالوكالة
+          </a>
+          <button onclick="closeModal('modal-booking')" class="text-sm font-bold text-slate-500 py-2">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD/EDIT DEDUCTION ==================== -->
+  <div id="modal-deduct" class="fixed inset-0 z-50 hidden bg-brandBlue/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl">
+      <h3 class="text-lg font-black text-brandBlue mb-1">اقتطاع مبلغ ضرر من الضمان</h3>
+      <p id="deduct-client-info" class="text-xs text-slate-500 mb-4"></p>
+      <form onsubmit="submitDeduction(event)" class="space-y-3">
+        <input type="hidden" id="deduct-gf-id">
+        <div>
+          <label class="block text-xs font-bold text-brandBlue mb-1">المبلغ المقتطع (MAD)</label>
+          <input id="deduct-amount" type="number" min="0" required class="w-full bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-black focus:outline-none focus:border-brandGreen">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-brandBlue mb-1">سبب الاقتطاع (مثال: خدش في الباب الخلفي)</label>
+          <input id="deduct-reason" type="text" required placeholder="وصف الضرر..." class="w-full bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-brandGreen">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm">تأكيد الاقتطاع</button>
+          <button type="button" onclick="closeModal('modal-deduct')" class="px-5 bg-surface text-slate-600 font-bold py-3 rounded-xl text-sm">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Application Logic -->
+  <script>
+    // ==================== DEFAULT DEMO DATA ====================
+    const STORAGE_KEY = 'amankra_db_v1';
+    const ADMIN_CODE = 'ADMIN-2026';
+    const INSURANCE_CODE = 'INS-2026';
+
+    const FALLBACK_CAR_SVG = encodeURI("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%230A1F44'/%3E%3Crect x='20' y='20' width='600' height='320' rx='24' fill='%23132f63'/%3E%3Ctext x='320' y='175' font-family='Cairo,sans-serif' font-size='32' font-weight='bold' fill='%2300A651' text-anchor='middle'%3EAmanKra - أمان كرا%3C/text%3E%3Ctext x='320' y='215' font-family='Cairo,sans-serif' font-size='18' fill='%23cbd5e1' text-anchor='middle'%3Eصورة السيارة%3C/text%3E%3C/svg%3E");
+
+    const DEFAULT_DB = {
+      agencies: [
+        { id: 'ag1', code: 'AHM-2026-001', name: 'وكالة الأمان', city: 'الدار البيضاء', phone: '0661234567' },
+        { id: 'ag2', code: 'MOH-2026-002', name: 'مراكش كار', city: 'مراكش', phone: '0662345678' },
+        { id: 'ag3', code: 'FAT-2026-003', name: 'الشرق لوكاسيون', city: 'وجدة', phone: '0663456789' }
+      ],
+      cars: [
+        {
+          id: 'car1',
+          name: 'Dacia Logan 2024',
+          city: 'وجدة',
+          price: 280,
+          agencyId: 'ag3',
+          available: true,
+          image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=800&q=80',
+          description: 'سيارة اقتصادية ومريحة، مناسبة للعائلات والسفر داخل وخارج وجدة. مكيف هواء، بلوتوث، استهلاك منخفض للوقود.'
+        },
+        {
+          id: 'car2',
+          name: 'Renault Clio 5',
+          city: 'الدار البيضاء',
+          price: 320,
+          agencyId: 'ag1',
+          available: true,
+          image: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=800&q=80',
+          description: 'نسخة حديثة بشاشة لمس، كاميرا خلفية واقتصادية في البنزين. مثالية للتنقل في الدار البيضاء.'
+        },
+        {
+          id: 'car3',
+          name: 'Peugeot 208',
+          city: 'مراكش',
+          price: 350,
+          agencyId: 'ag2',
+          available: true,
+          image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=800&q=80',
+          description: 'تصميم أنيق وشبابي، قيادة سلسة وتكييف ممتاز لأجواء مراكش. متوفرة للتسليم في المطار أو المدينة.'
+        },
+        {
+          id: 'car4',
+          name: 'Dacia Duster 4x4',
+          city: 'مراكش',
+          price: 450,
+          agencyId: 'ag2',
+          available: true,
+          image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80',
+          description: 'سيارة دفع رباعي قوية ومرتفعة، ممتازة للرحلات الجبلية والطرق الوعرة في نواحي مراكش.'
+        },
+        {
+          id: 'car5',
+          name: 'Hyundai i10',
+          city: 'الدار البيضاء',
+          price: 250,
+          agencyId: 'ag1',
+          available: true,
+          image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80',
+          description: 'صغيرة وعملية جداً وسط المدينة، سهلة الركن وموفرة للغاية للوقود.'
+        },
+        {
+          id: 'car6',
+          name: 'Volkswagen T-Roc',
+          city: 'وجدة',
+          price: 550,
+          agencyId: 'ag3',
+          available: true,
+          image: 'https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=800&q=80',
+          description: 'سيارة فخمة ومريحة لرحلات طويلة، ناقل حركة أوتوماتيكي، مثبت سرعة وأنظمة أمان متقدمة.'
+        }
+      ],
+      clients: {
+        'AB123456': {
+          cin: 'AB123456',
+          name: 'يوسف بنعلي',
+          score: 92,
+          rentals: 3,
+          scratches: 0,
+          lastAgency: 'وكالة الأمان',
+          note: 'زبون ممتاز، يحترم المواعيد ويرجع السيارة نظيفة دائماً.',
+          history: [
+            { date: '2026-11-10', agency: 'وكالة الأمان', delta: 17, note: 'نظيفة من الخارج والداخل، إرجاع في الوقت.' }
+          ]
+        },
+        'CD789012': {
+          cin: 'CD789012',
+          name: 'كريم التازي',
+          score: 68,
+          rentals: 2,
+          scratches: 1,
+          lastAgency: 'مراكش كار',
+          note: 'خدش صغير في المصد الأمامي، تأخر ساعة عند الإرجاع.',
+          history: [
+            { date: '2026-10-22', agency: 'مراكش كار', delta: -7, note: 'خدش صغير، تأخير ساعة.' }
+          ]
+        },
+        'F654321': {
+          cin: 'F654321',
+          name: 'سعيد الوجدي',
+          score: 43,
+          rentals: 2,
+          scratches: 2,
+          lastAgency: 'الشرق لوكاسيون',
+          note: 'خدش كبير وتأخر يوم كامل مع عدم الرد على الهاتف.',
+          history: [
+            { date: '2026-09-15', agency: 'الشرق لوكاسيون', delta: -32, note: 'خدش كبير، تأخير يوم، لا يجيب.' }
+          ]
+        }
+      },
+      bookings: [
+        {
+          id: 'bk1',
+          carId: 'car2',
+          carName: 'Renault Clio 5',
+          agencyId: 'ag1',
+          clientName: 'يوسف بنعلي',
+          clientPhone: '0660112233',
+          cin: 'AB123456',
+          startDate: '2026-12-23',
+          endDate: '2026-12-26',
+          days: 3,
+          totalPrice: 960,
+          createdAt: '2026-12-20'
+        },
+        {
+          id: 'bk2',
+          carId: 'car3',
+          carName: 'Peugeot 208',
+          agencyId: 'ag2',
+          clientName: 'كريم التازي',
+          clientPhone: '0660445566',
+          cin: 'CD789012',
+          startDate: '2026-12-24',
+          endDate: '2026-12-26',
+          days: 2,
+          totalPrice: 700,
+          createdAt: '2026-12-21'
+        }
+      ],
+      guaranteeFund: [
+        {
+          id: 'gf1',
+          clientName: 'يوسف بنعلي',
+          cin: 'AB123456',
+          carName: 'Renault Clio 5',
+          agencyId: 'ag1',
+          paid: 2000,
+          deducted: 0,
+          reason: 'لا توجد أضرار — السيارة نظيفة',
+          status: 'مُرجع بالكامل'
+        },
+        {
+          id: 'gf2',
+          clientName: 'كريم التازي',
+          cin: 'CD789012',
+          carName: 'Peugeot 208',
+          agencyId: 'ag2',
+          paid: 2500,
+          deducted: 450,
+          reason: 'خدش صغير في المصد الأمامي',
+          status: 'تم الاقتطاع'
+        },
+        {
+          id: 'gf3',
+          clientName: 'سعيد الوجدي',
+          cin: 'F654321',
+          carName: 'Volkswagen T-Roc',
+          agencyId: 'ag3',
+          paid: 4000,
+          deducted: 1200,
+          reason: 'خدش كبير + تأخير يوم كامل',
+          status: 'تم الاقتطاع'
+        }
+      ]
+    };
+
+    // ==================== STATE ====================
+    let db = loadDB();
+    let currentSession = null; // { role: 'admin' | 'agency' | 'insurance', agencyId?: string, label: string }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DB));
+          return JSON.parse(JSON.stringify(DEFAULT_DB));
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_DB));
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-brandGreen text-white' : type === 'error' ? 'bg-red-600 text-white' : 'bg-brandBlue text-white';
+      el.className = `${bg} px-5 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 pointer-events-auto max-w-md w-full justify-center`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    // ==================== NAVIGATION ====================
+    function navigate(pageId) {
+      document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`view-${pageId}`);
+      if (target) target.classList.add('active');
+
+      // Update mobile nav styling
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.nav === pageId) {
+          btn.classList.add('text-brandGreen', 'bg-green-50');
+          btn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('text-brandGreen', 'bg-green-50');
+          btn.classList.add('text-slate-500');
+        }
+      });
+
+      // Trigger page-specific renders
+      if (pageId === 'home') renderHomeCars();
+      if (pageId === 'guarantee') renderGuaranteeFund();
+      if (pageId === 'eval') {
+        if (currentSession && currentSession.role === 'agency') {
+          const ag = db.agencies.find(a => a.id === currentSession.agencyId);
+          if (ag) document.getElementById('eval-agency-code').value = ag.code;
+        }
+        updateEvalPreview();
+      }
+      if (pageId === 'cin') {
+        const authBox = document.getElementById('cin-auth-box');
+        if (!currentSession) authBox.classList.remove('hidden');
+        else authBox.classList.add('hidden');
+      }
+      if (pageId === 'portal') renderPortal();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateRoleBadge() {
+      const btn = document.getElementById('role-badge-btn');
+      if (!currentSession) {
+        btn.innerHTML = `<i class="fa-solid fa-user text-brandGreen"></i><span>دخول</span>`;
+      } else if (currentSession.role === 'admin') {
+        btn.innerHTML = `<i class="fa-solid fa-crown text-amber-400"></i><span>الأدمن</span>`;
+      } else if (currentSession.role === 'insurance') {
+        btn.innerHTML = `<i class="fa-solid fa-shield text-blue-300"></i><span>تأمين</span>`;
+      } else {
+        btn.innerHTML = `<i class="fa-solid fa-building text-brandGreen"></i><span>${currentSession.label}</span>`;
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // ==================== PAGE 1: HOME CARS ====================
+    function renderHomeCars() {
+      const search = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
+      const city = document.getElementById('filter-city')?.value || 'all';
+      const maxPrice = parseInt(document.getElementById('filter-price')?.value || '1000', 10);
+
+      const filtered = db.cars.filter(car => {
+        const agency = db.agencies.find(a => a.id === car.agencyId);
+        const agencyName = agency ? agency.name.toLowerCase() : '';
+        const matchSearch = !search || car.name.toLowerCase().includes(search) || car.city.toLowerCase().includes(search) || agencyName.includes(search);
+        const matchCity = city === 'all' || car.city === city;
+        const matchPrice = car.price <= maxPrice;
+        return matchSearch && matchCity && matchPrice;
+      });
+
+      document.getElementById('cars-count-badge').textContent = `${filtered.length} سيارات`;
+      const grid = document.getElementById('cars-grid');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200">
+            <i class="fa-solid fa-car-burst text-4xl text-slate-300 mb-3"></i>
+            <p class="font-bold text-slate-600">لا توجد سيارات تطابق بحثك حالياً.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(car => {
+        const agency = db.agencies.find(a => a.id === car.agencyId) || { name: 'وكالة شريكة', phone: '0660000000' };
+        return `
+          <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-200/80 hover:shadow-lg transition flex flex-col">
+            <div class="relative h-48 bg-slate-100 overflow-hidden cursor-pointer" onclick="openCarDetails('${car.id}')">
+              <img src="${car.image}" onerror="this.src='${FALLBACK_CAR_SVG}'" alt="${car.name}" class="w-full h-full object-cover">
+              <span class="absolute top-3 right-3 ${car.available ? 'bg-brandGreen' : 'bg-red-500'} text-white text-xs font-black px-3 py-1 rounded-full shadow">
+                ${car.available ? 'متاحة / Disponible' : 'محجوزة'}
+              </span>
+              <span class="absolute bottom-3 left-3 bg-brandBlue/90 text-white text-xs font-bold px-2.5 py-1 rounded-xl flex items-center gap-1">
+                <i class="fa-solid fa-location-dot text-brandGreen"></i> ${car.city}
+              </span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <h4 class="text-lg font-black text-brandBlue leading-snug">${car.name}</h4>
+                <div class="text-left shrink-0">
+                  <span class="text-xl font-black text-brandGreen">${car.price}</span>
+                  <span class="text-[11px] font-bold text-slate-500 block leading-none">MAD / يوم</span>
+                </div>
+              </div>
+              <p class="text-xs font-bold text-slate-500 mb-4 flex items-center gap-1.5">
+                <i class="fa-solid fa-building text-brandBlue/60"></i> ${agency.name}
+              </p>
+              <div class="mt-auto grid grid-cols-2 gap-2">
+                <button onclick="openCarDetails('${car.id}')" class="bg-surface hover:bg-slate-200 text-brandBlue font-bold py-2.5 rounded-2xl text-xs transition">
+                  التفاصيل / Détails
+                </button>
+                <button onclick="openBookingModal('${car.id}')" ${!car.available ? 'disabled' : ''} class="${car.available ? 'bg-brandGreen hover:bg-brandGreenDark text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} font-black py-2.5 rounded-2xl text-xs shadow-sm transition">
+                  احجز الآن / Réserver
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCarDetails(carId) {
+      const car = db.cars.find(c => c.id === carId);
+      if (!car) return;
+      const agency = db.agencies.find(a => a.id === car.agencyId) || { name: 'وكالة شريكة', phone: '0660000000' };
+      const waMsg = encodeURIComponent(`السلام عليكم ${agency.name}، أريد الاستفسار عن كراء سيارة ${car.name} في ${car.city} بثمن ${car.price} درهم/يوم عبر أمان كرا.`);
+      const waPhone = '212' + agency.phone.replace(/^0/, '');
+
+      document.getElementById('car-details-content').innerHTML = `
+        <div class="relative h-56 sm:h-64 bg-slate-100">
+          <img src="${car.image}" onerror="this.src='${FALLBACK_CAR_SVG}'" class="w-full h-full object-cover">
+          <button onclick="closeModal('modal-car-details')" class="absolute top-3 left-3 w-10 h-10 rounded-full bg-brandBlue/80 text-white flex items-center justify-center hover:bg-brandBlue">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+          <span class="absolute bottom-3 right-3 bg-brandGreen text-white text-xs font-black px-3 py-1 rounded-full">
+            ${car.available ? 'متاحة / Disponible' : 'غير متاحة حالياً'}
+          </span>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="text-2xl font-black text-brandBlue">${car.name}</h3>
+              <p class="text-sm font-bold text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-brandGreen ml-1"></i>${car.city} • ${agency.name}</p>
+            </div>
+            <div class="bg-green-50 border border-green-200 px-3 py-2 rounded-2xl text-center">
+              <span class="text-xl font-black text-brandGreen">${car.price}</span>
+              <span class="text-[10px] font-bold text-brandBlue block">درهم / يوم</span>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-600 leading-relaxed bg-surface p-3.5 rounded-2xl border border-slate-200">
+            ${car.description || 'سيارة نظيفة ومجهزة بالكامل لرحلتك.'}
+          </p>
+
+          <div class="flex items-center justify-between bg-surface p-3.5 rounded-2xl border border-slate-200">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-brandBlue text-white flex items-center justify-center"><i class="fa-solid fa-phone"></i></div>
+              <div>
+                <p class="text-xs text-slate-500 font-bold">هاتف الوكالة (${agency.name})</p>
+                <p class="text-base font-black text-brandBlue font-mono" dir="ltr">${agency.phone}</p>
+              </div>
+            </div>
+            <a href="tel:${agency.phone}" class="bg-brandBlue text-white text-xs font-bold px-4 py-2 rounded-xl">اتصال</a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button onclick="closeModal('modal-car-details'); openBookingModal('${car.id}')" class="w-full bg-brandGreen hover:bg-brandGreenDark text-white font-black py-3.5 rounded-2xl text-sm shadow-md flex items-center justify-center gap-2">
+              <i class="fa-solid fa-calendar-check"></i> احجز الآن / Réserver
+            </button>
+            <a href="https://wa.me/${waPhone}?text=${waMsg}" target="_blank" class="w-full bg-[#25D366] hover:bg-[#1fb857] text-white font-black py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2">
+              <i class="fa-brands fa-whatsapp text-lg"></i> تواصل عبر واتساب
+            </a>
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-car-details').classList.remove('hidden');
+    }
+
+    // ==================== BOOKING ====================
+    function openBookingModal(carId) {
+      const car = db.cars.find(c => c.id === carId);
+      if (!car) return;
+      document.getElementById('book-car-id').value = car.id;
+      document.getElementById('booking-form').classList.remove('hidden');
+      document.getElementById('booking-success-box').classList.add('hidden');
+
+      const agency = db.agencies.find(a => a.id === car.agencyId) || { name: 'وكالة شريكة' };
+      document.getElementById('book-car-summary').innerHTML = `
+        <img src="${car.image}" onerror="this.src='${FALLBACK_CAR_SVG}'" class="w-16 h-12 object-cover rounded-xl">
+        <div class="flex-1">
+          <p class="text-sm font-black text-brandBlue">${car.name}</p>
+          <p class="text-xs text-slate-500 font-bold">${car.city} • ${agency.name}</p>
+        </div>
+        <span class="text-sm font-black text-brandGreen">${car.price} MAD</span>
+      `;
+
+      // Default dates: tomorrow -> +2 days
+      const today = new Date();
+      const start = new Date(today); start.setDate(today.getDate() + 1);
+      const end = new Date(today); end.setDate(today.getDate() + 3);
+      document.getElementById('book-start').value = start.toISOString().split('T')[0];
+      document.getElementById('book-end').value = end.toISOString().split('T')[0];
+
+      calculateBookingTotal();
+      document.getElementById('modal-booking').classList.remove('hidden');
+    }
+
+    function calculateBookingTotal() {
+      const carId = document.getElementById('book-car-id').value;
+      const car = db.cars.find(c => c.id === carId);
+      if (!car) return;
+      const s = new Date(document.getElementById('book-start').value);
+      const e = new Date(document.getElementById('book-end').value);
+      let days = Math.ceil((e - s) / (1000 * 60 * 60 * 24));
+      if (isNaN(days) || days < 1) days = 1;
+      document.getElementById('book-days-count').textContent = `${days} ${days > 1 ? 'أيام' : 'يوم'}`;
+      document.getElementById('book-total-price').textContent = `${days * car.price} MAD`;
+      document.getElementById('book-deposit-est').textContent = `${car.price > 400 ? 3500 : 2000} MAD`;
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const carId = document.getElementById('book-car-id').value;
+      const car = db.cars.find(c => c.id === carId);
+      const agency = db.agencies.find(a => a.id === car.agencyId);
+
+      const clientName = document.getElementById('book-name').value.trim();
+      const clientPhone = document.getElementById('book-phone').value.trim();
+      const cin = document.getElementById('book-cin').value.trim().toUpperCase();
+      const startDate = document.getElementById('book-start').value;
+      const endDate = document.getElementById('book-end').value;
+
+      const s = new Date(startDate);
+      const ed = new Date(endDate);
+      let days = Math.ceil((ed - s) / (1000 * 60 * 60 * 24));
+      if (isNaN(days) || days < 1) days = 1;
+      const totalPrice = days * car.price;
+      const deposit = car.price > 400 ? 3500 : 2000;
+
+      // Save Booking
+      db.bookings.unshift({
+        id: 'bk-' + Date.now(),
+        carId: car.id,
+        carName: car.name,
+        agencyId: agency.id,
+        clientName, clientPhone, cin,
+        startDate, endDate, days, totalPrice,
+        createdAt: new Date().toISOString().split('T')[0]
+      });
+
+      // Ensure Client Exists in Score DB starting at 75
+      if (!db.clients[cin]) {
+        db.clients[cin] = {
+          cin, name: clientName, score: 75, rentals: 0, scratches: 0,
+          lastAgency: agency.name,
+          note: 'زبون جديد في أمان كرا — النقطة الأساسية 75.',
+          history: []
+        };
+      }
+
+      // Add Guarantee Fund entry
+      db.guaranteeFund.unshift({
+        id: 'gf-' + Date.now(),
+        clientName, cin, carName: car.name, agencyId: agency.id,
+        paid: deposit, deducted: 0, reason: 'حجز جديد — قيد الاستلام', status: 'مبلغ محجوز'
+      });
+
+      saveDB();
+      showToast('تم تسجيل الحجز بنجاح!');
+
+      // WhatsApp & Phone links
+      const waText = encodeURIComponent(
+        `السلام عليكم ${agency.name}،\nأريد حجز سيارة عبر أمان كرا (AmanKra):\n🚗 السيارة: ${car.name}\n👤 الاسم: ${clientName}\n🪪 رقم البطاقة (CIN): ${cin}\n📞 الهاتف: ${clientPhone}\n📅 من ${startDate} إلى ${endDate} (${days} أيام)\n💰 الثمن الإجمالي: ${totalPrice} MAD`
+      );
+      const waPhone = '212' + agency.phone.replace(/^0/, '');
+      document.getElementById('booking-wa-link').href = `https://wa.me/${waPhone}?text=${waText}`;
+      document.getElementById('booking-tel-link').href = `tel:${agency.phone}`;
+
+      document.getElementById('booking-form').classList.add('hidden');
+      document.getElementById('booking-success-box').classList.remove('hidden');
+    }
+
+    // ==================== PAGE 2: CIN SEARCH ====================
+    function unlockCinWithCode() {
+      const code = document.getElementById('cin-unlock-code').value.trim().toUpperCase();
+      if (loginByCode(code)) {
+        document.getElementById('cin-auth-box').classList.add('hidden');
+        showToast('تم تفعيل صلاحية البحث بالبطاقة');
+      } else {
+        showToast('رمز غير صحيح', 'error');
+      }
+    }
+
+    function quickSearchCIN(cin) {
+      document.getElementById('cin-search-input').value = cin;
+      searchByCIN();
+    }
+
+    function searchByCIN() {
+      const cin = document.getElementById('cin-search-input').value.trim().toUpperCase();
+      const container = document.getElementById('cin-result-container');
+      if (!cin) {
+        showToast('المرجو إدخال رقم البطاقة الوطنية', 'error');
+        return;
+      }
+
+      const client = db.clients[cin];
+      if (!client) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 text-center border border-slate-200 shadow-sm">
+            <div class="w-16 h-16 rounded-full bg-blue-50 text-brandBlue flex items-center justify-center mx-auto mb-3 text-2xl">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h3 class="text-lg font-black text-brandBlue">زبون جديد (غير مسجل بعد)</h3>
+            <p class="text-sm text-slate-500 mt-1">رقم البطاقة <strong class="font-mono">${cin}</strong> لا يملك مخالفات سابقة. يبدأ تلقائياً بـ <strong class="text-brandGreen">75 نقطة</strong>.</p>
+          </div>`;
+        return;
+      }
+
+      const scoreColor = client.score >= 75 ? 'text-brandGreen bg-green-50 border-green-200' :
+                         client.score >= 50 ? 'text-amber-600 bg-amber-50 border-amber-200' :
+                         'text-red-600 bg-red-50 border-red-200';
+      const decision = client.score >= 75 ? { text: 'موصى به للكراء', icon: 'fa-circle-check', cls: 'bg-brandGreen text-white' } :
+                       client.score >= 50 ? { text: 'حذر — يُنصح بضمان إضافي', icon: 'fa-triangle-exclamation', cls: 'bg-amber-500 text-white' } :
+                       { text: 'خطر مرتفع — يُفضل عدم الكراء', icon: 'fa-ban', cls: 'bg-red-600 text-white' };
+
+      const historyHTML = (client.history && client.history.length > 0)
+        ? client.history.map(h => `
+            <div class="bg-surface p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-black text-brandBlue">${h.agency} <span class="text-slate-400 font-normal">• ${h.date}</span></p>
+                <p class="text-xs text-slate-600 mt-0.5">${h.note}</p>
+              </div>
+              <span class="text-sm font-black px-2.5 py-1 rounded-xl ${h.delta >= 0 ? 'bg-green-100 text-brandGreen' : 'bg-red-100 text-red-600'}" dir="ltr">
+                ${h.delta >= 0 ? '+' + h.delta : h.delta}
+              </span>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-400 text-center py-2">لا توجد تقييمات سابقة بعد.</p>`;
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-200 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-black px-3 py-1 rounded-full ${decision.cls} mb-2">
+                <i class="fa-solid ${decision.icon}"></i> ${decision.text}
+              </span>
+              <h3 class="text-2xl font-black text-brandBlue">${client.name}</h3>
+              <p class="text-sm font-mono font-bold text-slate-500">CIN: ${client.cin}</p>
+            </div>
+            <div class="border-2 rounded-3xl px-6 py-3 text-center shrink-0 ${scoreColor}">
+              <span class="text-xs font-bold block">النقطة / Score</span>
+              <span class="text-4xl font-black leading-none">${client.score}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-surface rounded-2xl p-3 border border-slate-200">
+              <span class="text-[11px] font-bold text-slate-500 block">عدد مرات الكراء</span>
+              <span class="text-xl font-black text-brandBlue">${client.rentals}</span>
+            </div>
+            <div class="bg-surface rounded-2xl p-3 border border-slate-200">
+              <span class="text-[11px] font-bold text-slate-500 block">عدد الخدوش</span>
+              <span class="text-xl font-black ${client.scratches > 0 ? 'text-red-600' : 'text-brandGreen'}">${client.scratches}</span>
+            </div>
+            <div class="bg-surface rounded-2xl p-3 border border-slate-200">
+              <span class="text-[11px] font-bold text-slate-500 block">آخر شركة كراء</span>
+              <span class="text-xs font-black text-brandBlue block mt-1">${client.lastAgency}</span>
+            </div>
+          </div>
+
+          <div class="bg-surface rounded-2xl p-3.5 border border-slate-200">
+            <p class="text-xs font-black text-brandBlue mb-1"><i class="fa-solid fa-comment-dots text-brandGreen ml-1"></i>ملاحظة:</p>
+            <p class="text-sm text-slate-700">${client.note || 'لا توجد ملاحظات.'}</p>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-black text-brandBlue mb-2.5">سجل التقييمات السابقة / Historique</h4>
+            <div class="space-y-2">${historyHTML}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== PAGE 3: CLIENT EVALUATION ====================
+    function updateEvalPreview() {
+      const fields = ['ext', 'time', 'int', 'phone', 'drive'];
+      let delta = 0;
+      fields.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if (checked) delta += parseInt(checked.value, 10);
+      });
+      const el = document.getElementById('eval-delta-preview');
+      el.textContent = (delta >= 0 ? '+' : '') + delta;
+      el.className = `text-3xl font-black ${delta >= 0 ? 'text-brandGreen' : 'text-red-400'}`;
+      el.dir = 'ltr';
+    }
+
+    function previewPhoto(input, imgId) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = document.getElementById(imgId);
+          img.src = e.target.result;
+          img.classList.remove('hidden');
+          const placeholder = input.parentElement.querySelector('.placeholder-content');
+          if (placeholder) placeholder.classList.add('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function submitEvaluation(e) {
+      e.preventDefault();
+      const code = document.getElementById('eval-agency-code').value.trim().toUpperCase();
+      const agency = db.agencies.find(a => a.code.toUpperCase() === code);
+      if (!agency) {
+        showToast('الرمز السري للوكالة غير صحيح!', 'error');
+        return;
+      }
+
+      const cin = document.getElementById('eval-cin').value.trim().toUpperCase();
+      const providedName = document.getElementById('eval-client-name').value.trim();
+      const customNote = document.getElementById('eval-note').value.trim();
+
+      let delta = 0;
+      let scratchesAdded = 0;
+      const labels = [];
+      ['ext', 'time', 'int', 'phone', 'drive'].forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if (checked) {
+          delta += parseInt(checked.value, 10);
+          labels.push(checked.dataset.label);
+          if (checked.dataset.scratch === '1') scratchesAdded = 1;
+        }
+      });
+
+      if (!db.clients[cin]) {
+        db.clients[cin] = {
+          cin,
+          name: providedName || `زبون (${cin})`,
+          score: 75,
+          rentals: 0,
+          scratches: 0,
+          lastAgency: agency.name,
+          note: '',
+          history: []
+        };
+      }
+
+      const c = db.clients[cin];
+      if (providedName) c.name = providedName;
+      c.score = Math.max(0, Math.min(100, c.score + delta));
+      c.rentals += 1;
+      c.scratches += scratchesAdded;
+      c.lastAgency = agency.name;
+      const summaryNote = customNote ? `${customNote} (${labels.join('، ')})` : labels.join('، ');
+      c.note = summaryNote;
+      c.history.unshift({
+        date: new Date().toISOString().split('T')[0],
+        agency: agency.name,
+        delta,
+        note: summaryNote
+      });
+
+      saveDB();
+      showToast(`تم حفظ التقييم بنجاح! النقطة الجديدة للزبون: ${c.score}`);
+      document.getElementById('eval-cin').value = '';
+      document.getElementById('eval-client-name').value = '';
+      document.getElementById('eval-note').value = '';
+      navigate('cin');
+      quickSearchCIN(cin);
+    }
+
+    // ==================== PAGE 4: GUARANTEE FUND ====================
+    function renderGuaranteeFund() {
+      let totalPaid = 0, totalDeducted = 0;
+      db.guaranteeFund.forEach(item => {
+        totalPaid += Number(item.paid);
+        totalDeducted += Number(item.deducted);
+      });
+      document.getElementById('gf-total-paid').textContent = `${totalPaid} MAD`;
+      document.getElementById('gf-total-deducted').textContent = `${totalDeducted} MAD`;
+      document.getElementById('gf-total-remaining').textContent = `${totalPaid - totalDeducted} MAD`;
+
+      const canEdit = currentSession && (currentSession.role === 'admin' || currentSession.role === 'agency');
+      document.getElementById('guarantee-list').innerHTML = db.guaranteeFund.map(item => {
+        const remaining = item.paid - item.deducted;
+        const ag = db.agencies.find(a => a.id === item.agencyId);
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="text-base font-black text-brandBlue">${item.clientName}</h4>
+                <p class="text-xs text-slate-500 font-bold font-mono">${item.cin} • ${item.carName}</p>
+                <p class="text-[11px] text-slate-400">${ag ? ag.name : ''}</p>
+              </div>
+              <span class="text-[11px] font-black px-2.5 py-1 rounded-full ${item.deducted > 0 ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-brandGreen'}">
+                ${item.status}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center bg-surface p-2.5 rounded-2xl">
+              <div>
+                <span class="text-[10px] text-slate-500 font-bold block">مبلغ الضمان</span>
+                <span class="text-sm font-black text-brandBlue">${item.paid}</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-500 font-bold block">المقتطع</span>
+                <span class="text-sm font-black text-red-600">${item.deducted}</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-500 font-bold block">المتبقي</span>
+                <span class="text-sm font-black text-brandGreen">${remaining}</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+              <i class="fa-solid fa-info-circle text-brandBlue/60 ml-1"></i> ${item.reason}
+            </p>
+
+            ${canEdit ? `
+              <button onclick="openDeductModal('${item.id}')" class="w-full bg-surface hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 font-bold py-2 rounded-xl text-xs transition">
+                <i class="fa-solid fa-pen ml-1"></i> تسجيل / تعديل اقتطاع ضرر
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDeductModal(gfId) {
+      const item = db.guaranteeFund.find(g => g.id === gfId);
+      if (!item) return;
+      document.getElementById('deduct-gf-id').value = item.id;
+      document.getElementById('deduct-client-info').textContent = `${item.clientName} (${item.cin}) — الضمان المودع: ${item.paid} MAD`;
+      document.getElementById('deduct-amount').value = item.deducted;
+      document.getElementById('deduct-reason').value = item.reason;
+      document.getElementById('modal-deduct').classList.remove('hidden');
+    }
+
+    function submitDeduction(e) {
+      e.preventDefault();
+      const id = document.getElementById('deduct-gf-id').value;
+      const item = db.guaranteeFund.find(g => g.id === id);
+      if (!item) return;
+      const amount = Math.min(item.paid, Math.max(0, Number(document.getElementById('deduct-amount').value)));
+      item.deducted = amount;
+      item.reason = document.getElementById('deduct-reason').value.trim();
+      item.status = amount > 0 ? 'تم الاقتطاع' : 'مُرجع بالكامل';
+      saveDB();
+      closeModal('modal-deduct');
+      renderGuaranteeFund();
+      showToast('تم تحديث مبلغ الضمان بنجاح');
+    }
+
+    // ==================== PAGE 5: PORTAL (AGENCY / ADMIN / INSURANCE) ====================
+    function quickFillLogin(code, inputId) {
+      document.getElementById(inputId).value = code;
+    }
+
+    function loginByCode(rawCode) {
+      const code = rawCode.trim().toUpperCase();
+      if (code === ADMIN_CODE) {
+        currentSession = { role: 'admin', label: 'المالك / الأدمن' };
+        updateRoleBadge();
+        return true;
+      }
+      if (code === INSURANCE_CODE) {
+        currentSession = { role: 'insurance', label: 'شركة التأمين' };
+        updateRoleBadge();
+        return true;
+      }
+      const agency = db.agencies.find(a => a.code.toUpperCase() === code);
+      if (agency) {
+        currentSession = { role: 'agency', agencyId: agency.id, label: agency.name };
+        updateRoleBadge();
+        return true;
+      }
+      return false;
+    }
+
+    function handlePortalLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById('portal-secret-input').value;
+      if (loginByCode(code)) {
+        showToast(`مرحباً بك في فضاء ${currentSession.label}`);
+        renderPortal();
+      } else {
+        showToast('الرمز السري غير صحيح، تأكد وحاول مرة أخرى', 'error');
+      }
+    }
+
+    function logoutPortal() {
+      currentSession = null;
+      updateRoleBadge();
+      document.getElementById('portal-secret-input').value = '';
+      renderPortal();
+      showToast('تم تسجيل الخروج');
+    }
+
+    function renderPortal() {
+      const loginView = document.getElementById('portal-login-view');
+      const dashView = document.getElementById('portal-dashboard-view');
+
+      if (!currentSession) {
+        loginView.classList.remove('hidden');
+        dashView.classList.add('hidden');
+        return;
+      }
+
+      loginView.classList.add('hidden');
+      dashView.classList.remove('hidden');
+
+      if (currentSession.role === 'insurance') {
+        dashView.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="bg-blue-100 text-blue-700 text-xs font-black px-3 py-1 rounded-full">شركة التأمين (مشاهدة فقط)</span>
+              <h2 class="text-2xl font-black text-brandBlue mt-2">مرحباً بشريك التأمين</h2>
+              <p class="text-sm text-slate-500">يمكنك البحث برقم البطاقة الوطنية ومشاهدة جميع النقاط.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="navigate('cin')" class="bg-brandGreen text-white font-bold px-5 py-3 rounded-2xl text-sm">البحث بالبطاقة</button>
+              <button onclick="logoutPortal()" class="bg-surface text-red-600 font-bold px-4 py-3 rounded-2xl text-sm">خروج</button>
+            </div>
+          </div>
+          ${renderAllScoresTableHTML()}
+        `;
+        return;
+      }
+
+      if (currentSession.role === 'agency') {
+        const agency = db.agencies.find(a => a.id === currentSession.agencyId);
+        const myCars = db.cars.filter(c => c.agencyId === agency.id);
+        const myBookings = db.bookings.filter(b => b.agencyId === agency.id);
+
+        dashView.innerHTML = `
+          <div class="bg-brandBlue text-white rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+            <div>
+              <span class="bg-brandGreen text-white text-xs font-black px-3 py-1 rounded-full font-mono">${agency.code}</span>
+              <h2 class="text-2xl font-black mt-2">${agency.name}</h2>
+              <p class="text-xs text-slate-300"><i class="fa-solid fa-location-dot text-brandGreen ml-1"></i>${agency.city} • ${agency.phone}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="navigate('eval')" class="bg-brandGreen text-white font-bold px-4 py-2.5 rounded-xl text-xs"><i class="fa-solid fa-star ml-1"></i>تقييم زبون</button>
+              <button onclick="navigate('cin')" class="bg-white/15 text-white font-bold px-4 py-2.5 rounded-xl text-xs"><i class="fa-solid fa-id-card ml-1"></i>فحص CIN</button>
+              <button onclick="logoutPortal()" class="bg-red-500/20 text-red-200 border border-red-400/30 font-bold px-4 py-2.5 rounded-xl text-xs">خروج</button>
+            </div>
+          </div>
+
+          <!-- Add Car Form -->
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-lg font-black text-brandBlue mb-4"><i class="fa-solid fa-plus-circle text-brandGreen ml-1"></i>إضافة سيارة جديدة للوكالة</h3>
+            <form onsubmit="handleAddCar(event, '${agency.id}')" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="add-car-name" type="text" required placeholder="اسم السيارة (مثال: Renault Clio 5)" class="bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold">
+              <select id="add-car-city" class="bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold">
+                <option value="${agency.city}">${agency.city}</option>
+                <option value="وجدة">وجدة</option>
+                <option value="الدار البيضاء">الدار البيضاء</option>
+                <option value="مراكش">مراكش</option>
+                <option value="الرباط">الرباط</option>
+                <option value="طنجة">طنجة</option>
+              </select>
+              <input id="add-car-price" type="number" required min="100" placeholder="الثمن لليوم (MAD)" class="bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold">
+              <input id="add-car-image" type="url" placeholder="رابط صورة السيارة (اختياري)" class="bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold">
+              <textarea id="add-car-desc" rows="2" placeholder="وصف السيارة ومميزاتها..." class="sm:col-span-2 bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold"></textarea>
+              <button type="submit" class="sm:col-span-2 bg-brandGreen hover:bg-brandGreenDark text-white font-black py-3.5 rounded-2xl text-sm shadow-md">إضافة السيارة الآن</button>
+            </form>
+          </div>
+
+          <!-- Agency Cars -->
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-lg font-black text-brandBlue mb-3">سياراتي (${myCars.length})</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${myCars.map(car => `
+                <div class="bg-surface p-3 rounded-2xl border border-slate-200 flex items-center gap-3">
+                  <img src="${car.image}" onerror="this.src='${FALLBACK_CAR_SVG}'" class="w-20 h-16 object-cover rounded-xl">
+                  <div class="flex-1 min-w-0">
+                    <p class="font-black text-sm text-brandBlue truncate">${car.name}</p>
+                    <p class="text-xs font-bold text-brandGreen">${car.price} MAD / يوم</p>
+                  </div>
+                  <button onclick="toggleCarAvailability('${car.id}')" class="text-[11px] font-black px-3 py-1.5 rounded-xl ${car.available ? 'bg-green-100 text-brandGreen' : 'bg-red-100 text-red-600'}">
+                    ${car.available ? 'متاحة' : 'محجوزة'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Agency Bookings -->
+          <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+            <h3 class="text-lg font-black text-brandBlue mb-3">حجوزات الوكالة (${myBookings.length})</h3>
+            ${myBookings.length === 0 ? '<p class="text-sm text-slate-400">لا توجد حجوزات بعد.</p>' : `
+              <div class="space-y-2.5">
+                ${myBookings.map(b => `
+                  <div class="bg-surface p-3.5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <p class="font-black text-sm text-brandBlue">${b.clientName} <span class="font-mono text-xs text-slate-500">(${b.cin})</span></p>
+                      <p class="text-xs text-slate-600">${b.carName} • ${b.startDate} ← ${b.endDate} (${b.days} أيام)</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-black text-brandGreen">${b.totalPrice} MAD</span>
+                      <a href="tel:${b.clientPhone}" class="bg-brandBlue text-white text-xs font-bold px-3 py-1.5 rounded-xl"><i class="fa-solid fa-phone"></i></a>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      // ADMIN DASHBOARD
+      dashView.innerHTML = `
+        <div class="bg-gradient-to-l from-brandBlue to-brandBlueLight text-white rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+          <div>
+            <span class="bg-amber-400 text-brandBlue text-xs font-black px-3 py-1 rounded-full"><i class="fa-solid fa-crown ml-1"></i>لوحة المالك (تحكم كامل)</span>
+            <h2 class="text-2xl font-black mt-2">إدارة منصة أمان كرا</h2>
+            <p class="text-xs text-slate-300">${db.agencies.length} وكالات • ${db.cars.length} سيارات • ${db.bookings.length} حجوزات • ${Object.keys(db.clients).length} زبائن</p>
+          </div>
+          <button onclick="logoutPortal()" class="bg-white/15 hover:bg-red-500/40 text-white font-bold px-5 py-3 rounded-2xl text-sm self-start sm:self-center">خروج</button>
+        </div>
+
+        <!-- Add Agency Form -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+          <h3 class="text-lg font-black text-brandBlue mb-4"><i class="fa-solid fa-building-circle-plus text-brandGreen ml-1"></i>إضافة وكالة جديدة وإعطاؤها رمزاً سرياً</h3>
+          <form onsubmit="handleAddAgency(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="ag-name" type="text" required placeholder="اسم الوكالة" class="bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold">
+            <input id="ag-city" type="text" required placeholder="المدينة" class="bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold">
+            <input id="ag-phone" type="tel" required placeholder="رقم الهاتف" class="bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold">
+            <input id="ag-code" type="text" required placeholder="الرمز السري (مثال: NEW-2026-004)" class="bg-surface border border-slate-300 rounded-xl px-4 py-3 text-sm font-black uppercase">
+            <button type="submit" class="sm:col-span-4 bg-brandGreen hover:bg-brandGreenDark text-white font-black py-3.5 rounded-2xl text-sm">حفظ الوكالة الجديدة</button>
+          </form>
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${db.agencies.map(a => `
+              <div class="bg-surface p-3 rounded-2xl border border-slate-200">
+                <p class="font-black text-sm text-brandBlue">${a.name}</p>
+                <p class="text-xs text-slate-500">${a.city} • ${a.phone}</p>
+                <span class="inline-block mt-1.5 font-mono text-xs font-black text-brandGreen bg-green-50 border border-green-200 px-2 py-0.5 rounded-lg">${a.code}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- All Cars Management -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+          <h3 class="text-lg font-black text-brandBlue mb-3">جميع السيارات (${db.cars.length})</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${db.cars.map(car => {
+              const ag = db.agencies.find(a => a.id === car.agencyId);
+              return `
+                <div class="bg-surface p-3 rounded-2xl border border-slate-200 flex items-center gap-3">
+                  <img src="${car.image}" onerror="this.src='${FALLBACK_CAR_SVG}'" class="w-16 h-14 object-cover rounded-xl">
+                  <div class="flex-1 min-w-0">
+                    <p class="font-black text-xs text-brandBlue truncate">${car.name}</p>
+                    <p class="text-[11px] text-slate-500 truncate">${ag ? ag.name : ''} • ${car.price} MAD</p>
+                    <div class="flex gap-1.5 mt-1.5">
+                      <button onclick="toggleCarAvailability('${car.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded-lg ${car.available ? 'bg-green-100 text-brandGreen' : 'bg-red-100 text-red-600'}">${car.available ? 'متاحة' : 'محجوزة'}</button>
+                      <button onclick="deleteCar('${car.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-200 text-red-600">حذف</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- All Scores -->
+        ${renderAllScoresTableHTML()}
+      `;
+    }
+
+    function renderAllScoresTableHTML() {
+      const list = Object.values(db.clients);
+      return `
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+          <h3 class="text-lg font-black text-brandBlue mb-3">جميع نقاط الزبائن (${list.length})</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead>
+                <tr class="text-xs text-slate-500 border-b border-slate-200">
+                  <th class="pb-2">الزبون</th>
+                  <th class="pb-2">CIN</th>
+                  <th class="pb-2">النقطة</th>
+                  <th class="pb-2">الكراءات</th>
+                  <th class="pb-2">الخدوش</th>
+                  <th class="pb-2">آخر وكالة</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(c => `
+                  <tr>
+                    <td class="py-2.5 font-bold text-brandBlue">${c.name}</td>
+                    <td class="py-2.5 font-mono text-xs">${c.cin}</td>
+                    <td class="py-2.5 font-black ${c.score >= 75 ? 'text-brandGreen' : c.score >= 50 ? 'text-amber-600' : 'text-red-600'}">${c.score}</td>
+                    <td class="py-2.5 font-bold">${c.rentals}</td>
+                    <td class="py-2.5 font-bold ${c.scratches > 0 ? 'text-red-600' : ''}">${c.scratches}</td>
+                    <td class="py-2.5 text-xs text-slate-500">${c.lastAgency}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAddAgency(e) {
+      e.preventDefault();
+      const name = document.getElementById('ag-name').value.trim();
+      const city = document.getElementById('ag-city').value.trim();
+      const phone = document.getElementById('ag-phone').value.trim();
+      const code = document.getElementById('ag-code').value.trim().toUpperCase();
+      if (db.agencies.some(a => a.code.toUpperCase() === code)) {
+        showToast('هذا الرمز السري مستعمل مسبقاً!', 'error');
+        return;
+      }
+      db.agencies.push({ id: 'ag-' + Date.now(), name, city, phone, code });
+      saveDB();
+      showToast('تمت إضافة الوكالة بنجاح');
+      renderPortal();
+    }
+
+    function handleAddCar(e, agencyId) {
+      e.preventDefault();
+      const name = document.getElementById('add-car-name').value.trim();
+      const city = document.getElementById('add-car-city').value;
+      const price = Number(document.getElementById('add-car-price').value);
+      const image = document.getElementById('add-car-image').value.trim() || FALLBACK_CAR_SVG;
+      const description = document.getElementById('add-car-desc').value.trim();
+
+      db.cars.unshift({
+        id: 'car-' + Date.now(),
+        name, city, price, agencyId, available: true, image, description
+      });
+      saveDB();
+      showToast('تمت إضافة السيارة بنجاح');
+      renderPortal();
+    }
+
+    function toggleCarAvailability(carId) {
+      const car = db.cars.find(c => c.id === carId);
+      if (car) {
+        car.available = !car.available;
+        saveDB();
+        renderPortal();
+        showToast('تم تحديث حالة السيارة');
+      }
+    }
+
+    function deleteCar(carId) {
+      db.cars = db.cars.filter(c => c.id !== carId);
+      saveDB();
+      renderPortal();
+      showToast('تم حذف السيارة');
+    }
+
+    // ==================== INITIALIZE APP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHomeCars();
+      updateEvalPreview();
+    });
+  </script>
+</body>
+</html>
